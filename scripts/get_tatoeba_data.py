@@ -64,12 +64,16 @@ def __process_english_sentences(in_file,
     lines_to_combine = []
     samples_count = 0
 
+
+
+    error_file = open('/home/ebakhturina/data/tutorial_punct/dataset/new_format/errors_tatoeba.txt', 'w')
+
     for line in in_file:
         line = line.split('\t')
         # use only English sentences
         if line[1] == 'eng':
             line = line[2].strip()
-            if len(line) > 0 and re.match('^[A-Z][a-z.,?\s]+$', line):  # nopep8
+            if len(line) > 0 and re.match("^[A-Z][A-Za-z.,'?\s]+$", line):  # nopep8
                 # chop some sentences in the middle
                 if percent_to_cut > 0:
                     line = line.split()
@@ -77,6 +81,7 @@ def __process_english_sentences(in_file,
                         line = line[:len(line)//2]
                     line = ' '.join(line)
 
+                lines_to_combine.append(line)
                 # combine multiple sentences into a single example
                 # to make it harder for the model to learn eos punctuation
                 if len(lines_to_combine) > num_to_combine:
@@ -85,18 +90,19 @@ def __process_english_sentences(in_file,
                     out_file.write(' '.join(lines_to_combine) + '\n')
                     lines_to_combine = []
                     samples_count += 1
-                else:
-                    lines_to_combine.append(line)
+            else:
+                error_file.write(line + '\n')
 
     if len(lines_to_combine) > 0 and samples_count < num_samples:
         out_file.write(' '.join(lines_to_combine) + '\n')
 
 
 def __process_sentences(in_file,
-                                out_file,
-                                percent_to_cut,
-                                num_to_combine,
-                                num_samples=-1):
+                        out_file,
+                        percent_to_cut,
+                        num_to_combine=-1,
+                        num_samples=-1,
+                        min_line_len=3):
     """
 
 
@@ -111,7 +117,7 @@ def __process_sentences(in_file,
 
     for line in in_file:
         line = line.strip()
-        if len(line) > 0 and re.match('^[A-Z][a-z.,?\s]+$', line):  # nopep8
+        if len(line) > min_line_len and re.match('^[A-Z][A-Za-z.,?\s]+$', line):  # nopep8
             # chop some sentences in the middle
             if percent_to_cut > 0:
                 line = line.split()
@@ -119,6 +125,7 @@ def __process_sentences(in_file,
                     line = line[:len(line)//2]
                 line = ' '.join(line)
 
+            lines_to_combine.append(line)
             # combine multiple sentences into a single example
             # to make it harder for the model to learn eos punctuation
             if len(lines_to_combine) > num_to_combine:
@@ -126,9 +133,7 @@ def __process_sentences(in_file,
                     return
                 out_file.write(' '.join(lines_to_combine) + '\n')
                 lines_to_combine = []
-                samples_count += 1
-            else:
-                lines_to_combine.append(line)
+                samples_count += 1                
 
     if len(lines_to_combine) > 0 and samples_count < num_samples:
         out_file.write(' '.join(lines_to_combine) + '\n')
@@ -237,7 +242,7 @@ if __name__ == "__main__":
     parser.add_argument("--num_samples", default=-1, type=int)
     parser.add_argument("--percent_to_cut", default=0, type=float,
                         help='Percent of sentences to cut in the middle')
-    parser.add_argument("--num_lines_to_combine", default=1, type=int,
+    parser.add_argument("--num_lines_to_combine", default=-1, type=int,
                         help='Number of lines to combine into single example')
     parser.add_argument("--percent_dev", default=0.2, type=float,
                         help='Size of the dev set, percent')
@@ -257,26 +262,36 @@ if __name__ == "__main__":
     tatoeba_dataset = '/home/ebakhturina/data/tutorial_punct/dataset/new_format/all_eng_sentences.csv'
 
 
-    print(f'Processing English sentences...')
-    eng_sentences = os.path.join(args.data_dir, 'clean_all_eng_sentences.txt')
-    __process_english_sentences(tatoeba_dataset,
-                                eng_sentences,
-                                args.percent_to_cut,
-                                args.num_lines_to_combine,
-                                args.num_samples)
+    # print(f'Processing English sentences...')
+    # eng_sentences = os.path.join(args.data_dir, 'clean_all_eng_sentences.txt')
+    # __process_english_sentences(tatoeba_dataset,
+    #                             eng_sentences,
+    #                             args.percent_to_cut,
+    #                             args.num_lines_to_combine,
+    #                             args.num_samples)
 
-    # eng_sentences = os.path.join('/home/ebakhturina/data/tutorial_punct/dataset/new_format/shuf_final.txt')
-    # train_file = os.path.join(args.data_dir, 'train.txt')
-    # dev_file = os.path.join(args.data_dir, 'dev.txt')
+    # print(f'Processing English sentences...')
+    # in_file = tatoeba_dataset = '/home/ebakhturina/data/tutorial_punct/dataset/new_format/shuf_questions_all_tatoeba.txt'
+    # out_file = os.path.join(args.data_dir, 'comb_shuf_questions_all_tatoeba.txt')
+    # __process_sentences(in_file,
+    #                             out_file,
+    #                             percent_to_cut=0,
+    #                             num_to_combine=5,
+    #                             num_samples=args.num_samples)
 
-    # print(f'Splitting the {args.dataset} dataset into train and dev sets')
-    # __split_into_train_dev(eng_sentences,
-    #                        train_file,
-    #                        dev_file,
-    #                        args.percent_dev)
+    eng_sentences = os.path.join('/home/ebakhturina/data/tutorial_punct/dataset/new_format/shuf_final.txt')
+    train_file = os.path.join(args.data_dir, 'train.txt')
+    dev_file = os.path.join(args.data_dir, 'dev.txt')
 
-    # __create_text_and_labels(args.data_dir, 'train.txt')
-    # __create_text_and_labels(args.data_dir, 'dev.txt')
+    print(f'Splitting the {args.dataset} dataset into train and dev sets' + 
+            ' and creating labels and text files')
+    __split_into_train_dev(eng_sentences,
+                           train_file,
+                           dev_file,
+                           args.percent_dev)
+
+    __create_text_and_labels(args.data_dir, 'train.txt')
+    __create_text_and_labels(args.data_dir, 'dev.txt')
 
     # # clean data_dir
     # __delete_file(eng_sentences)
