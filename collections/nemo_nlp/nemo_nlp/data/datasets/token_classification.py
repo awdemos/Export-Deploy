@@ -97,7 +97,6 @@ def get_features(queries,
 
             if with_label:
                 labels.extend([query_labels[j]] * len(word_tokens))
-
         # add eos token
         subtokens.append('[SEP]')
         loss_mask.append(1 - ignore_start_end)
@@ -162,7 +161,6 @@ def get_features(queries,
         if with_label:
             logger.info(
                 "labels: %s" % " ".join(list(map(str, all_labels[i]))))
-
     return (all_input_ids,
             all_segment_ids,
             all_input_mask,
@@ -319,7 +317,8 @@ class BertTokenClassificationDataset(Dataset):
         infold = text_file[:text_file.rfind('/')]
         merged_labels = itertools.chain.from_iterable(self.all_labels)
         logger.info('Three most popular labels')
-        utils.get_label_stats(merged_labels, infold + '/label_stats.tsv')
+        _, self.label_frequencies = \
+            utils.get_label_stats(merged_labels, infold + '/label_stats.tsv')
 
         # save label_ids
         out = open(infold + '/label_ids.csv', 'w')
