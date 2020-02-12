@@ -130,7 +130,7 @@ class BERT(TrainableNM):
         #    self._local_parameters[key] = value
 
         # Store the only value that will be used externally - hidden_size.
-        self._hidden_size = hidden_size
+        self._hidden_size = model.config.hidden_size
 
     @property
     def hidden_size(self):
