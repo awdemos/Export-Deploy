@@ -1,7 +1,7 @@
 # ! /usr/bin/python
 # -*- coding: utf-8 -*-
 
-# Copyright 2020 NVIDIA. All Rights Reserved.
+# Copyright (c) 2019, NVIDIA CORPORATION. All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,7 +14,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# =============================================================================
 
 import os
 
@@ -34,10 +33,6 @@ from .package_info import (
 
 if "NEMO_PACKAGE_BUILDING" not in os.environ:
     from nemo.utils import logging, logging_mode
-
-    from nemo import backends
     from nemo import core
     from nemo import utils
     from nemo import collections
-
-    from nemo.backends.pytorch import tutorials
