@@ -15,5 +15,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from .deprecated import deprecated
-from .port_docs import add_port_docs
+from nemo.utils.decorators.deprecated import deprecated
+from nemo.utils.decorators.experimental import experimental
+from nemo.utils.decorators.port_docs import add_port_docs
