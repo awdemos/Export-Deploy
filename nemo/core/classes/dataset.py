@@ -1,7 +1,4 @@
-# ! /usr/bin/python
-# -*- coding: utf-8 -*-
-
-# Copyright (c) 2019, NVIDIA CORPORATION. All rights reserved.
+# Copyright (c) 2020, NVIDIA CORPORATION.  All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,14 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-__all__ = ['NeMoDataset']
+
+__all__ = ['INMDataset']
 
 from torch.utils.data import Dataset
 
-from nemo.core.classes import NeMoTyping
+from nemo.core.classes import INMTyping
 
 
-class NeMoDataset(Dataset, NeMoTyping):
+class INMDataset(Dataset, INMTyping):
     """Dataset with output ports"""
 
     pass
