@@ -24,7 +24,6 @@ from nemo.collections.nlp.models.lm_model import BERTLMModel
 def parse_args():
     parser = ArgumentParser()
     parser.add_argument("--data_dir", type=str, required=True, help="Path to data folder")
-    parser.add_argument("--num_classes", type=int, default=30522, help="Number of classes")
     parser.add_argument("--config_file", default=None, type=str, help="The BERT model config")
     parser.add_argument("--num_gpus", default=1, type=int, help="Number Gpus")
     parser.add_argument("--batch_size", default=1, type=int, help="Batch size per worker for each model pass.")
@@ -40,7 +39,7 @@ def parse_args():
     )
     parser.add_argument(
         "--optimizer",
-        default="novograd",
+        default="adam_w",
         type=str,
         choices=["adam", "adam_w"],
         help="Optimizer algorithm for training.",
@@ -60,7 +59,6 @@ def parse_args():
         help="Automatic Mixed Precision optimization level.",
     )
     parser.add_argument("--weight_decay", default=0.0, type=float, help="Weight decay parameter of the optimizer.")
-    parser.add_argument("--max_seq_length", default=128, type=int)
     parser.add_argument(
         "--only_mlm_loss", action="store_true", default=False, help="use only masked language model loss"
     )
@@ -75,9 +73,6 @@ def parse_args():
         default=None,
         type=str,
         help="Path to BERT encoder weights file. Used for encoder initialization for finetuning.",
-    )
-    parser.add_argument(
-        "--work_dir", default="outputs/bert_lm", type=str, help="Output directory for checkpoints, logs etc."
     )
     parser.add_argument("--grad_norm_clip", type=float, default=-1, help="gradient clipping")
     parser.add_argument("--save_epoch_freq", default=1, type=int, help="Save checkpoints every given epoch.")
@@ -110,13 +105,13 @@ def main():
     bert_model.setup_training_data(
         train_data_layer_params={
             'train_data': args.data_dir,
-            'max_pred_length': args.max_pred_length,
+            'max_predictions_per_seq': args.max_predictions_per_seq,
             'batch_size': args.batch_size,
         },
     )
 
     optim_params = {'lr': args.lr, 'weight_decay': args.weight_decay, 'betas': args.betas}
-    bert_model.setup_optimization(optim_params)
+    bert_model.setup_optimization(optim_params, optimizer=args.optimizer)
 
     trainer = pl.Trainer(
         num_sanity_val_steps=0,
