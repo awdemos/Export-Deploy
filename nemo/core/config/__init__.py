@@ -14,6 +14,8 @@
 # limitations under the License.
 # =============================================================================
 
-from nemo.core.config.nemo_config import NeMoConfig
+from nemo.core.config.base_config import *
+from nemo.core.config.optimizers import *
+from nemo.core.config.pytorch import *
+from nemo.core.config.pytorch_lightning import *
 from nemo.core.config.set_config import set_config
-from nemo.core.config.dataloader import DataLoaderConfig
