@@ -24,17 +24,17 @@ from pytorch_lightning import Trainer
 from transformers import AutoModel, BartForConditionalGeneration, EncoderDecoderModel
 
 from nemo.collections.common.metrics import Perplexity
-from nemo.collections.nlp.data.neural_machine_translation import NeuralMachineTranslationDataset
+from nemo.collections.nlp.data.text2sparql import Text2SparqlDataset
 from nemo.collections.nlp.modules.common.tokenizer_utils import get_tokenizer
 from nemo.core.classes.common import typecheck
 from nemo.core.classes.modelPT import ModelPT
 from nemo.core.neural_types import ChannelType, LossType, MaskType, NeuralType
 from nemo.utils import logging
 
-__all__ = ["NeuralMachineTranslationModel"]
+__all__ = ["Text2SparqlModel"]
 
 
-class NeuralMachineTranslationModel(ModelPT):
+class Text2SparqlModel(ModelPT):
     @property
     def input_types(self) -> Optional[Dict[str, NeuralType]]:
         return {
@@ -219,7 +219,7 @@ class NeuralMachineTranslationModel(ModelPT):
         self._test_dl = self.setup_dataloader_from_config(cfg=test_data_config)
 
     def setup_dataloader_from_config(self, cfg: DictConfig):
-        dataset = NeuralMachineTranslationDataset(
+        dataset = Text2SparqlDataset(
             filepath=cfg.filepath,
             encoder_tokenizer=self.encoder_tokenizer,
             decoder_tokenizer=self.decoder_tokenizer,

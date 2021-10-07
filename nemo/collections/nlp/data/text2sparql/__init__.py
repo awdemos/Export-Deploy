@@ -13,6 +13,4 @@
 # limitations under the License.
 
 
-from nemo.collections.nlp.data.neural_machine_translation.neural_machine_translation_dataset import (
-    NeuralMachineTranslationDataset,
-)
+from nemo.collections.nlp.data.text2sparql.text2sparql_dataset import Text2SparqlDataset

@@ -12,6 +12,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from nemo.collections.nlp.models.neural_machine_translation.neural_machine_translation_model import (
-    NeuralMachineTranslationModel,
-)
+from nemo.collections.nlp.models.text2sparql.text2sparql_model import Text2SparqlModel
