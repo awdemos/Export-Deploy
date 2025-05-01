@@ -105,7 +105,7 @@ jobs:
         run: |
           branch_name=${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}
 
-          if [[ "$branch_name" =~ ^bump-ci-container ]]; then
+          if [[ "$branch_name" =~ ^bump-ci-container || "$EVENT_NAME" == "schedule" ]]; then
             is_ci_workload=true
             echo "main=true" | tee -a "$GITHUB_OUTPUT"
           else
@@ -162,9 +162,9 @@ jobs:
 
   cicd-import-tests:
     if: |
-      needs.pre-flight.outputs.test_to_run != '[]' 
+      needs.pre-flight.outputs.test_to_run != '[]'
       && (
-        success() 
+        success()
         || (
           needs.cicd-wait-in-queue.result == 'skipped'
           && needs.pre-flight.outputs.is_ci_workload == 'true'
@@ -211,9 +211,9 @@ jobs:
     needs: [pre-flight, cicd-test-container-build, cicd-wait-in-queue]
     runs-on: self-hosted-azure
     if: |
-      needs.pre-flight.outputs.test_to_run != '[]' 
+      needs.pre-flight.outputs.test_to_run != '[]'
       && (
-        success() 
+        success()
         || (
           needs.cicd-wait-in-queue.result == 'skipped'
           && needs.pre-flight.outputs.is_ci_workload == 'true'
@@ -239,7 +239,7 @@ jobs:
     if: |
       needs.pre-flight.outputs.test_to_run != '[]'
       && (
-        success() 
+        success()
         || (
           needs.cicd-wait-in-queue.result == 'skipped'
           && needs.pre-flight.outputs.is_ci_workload == 'true'
@@ -258,9 +258,9 @@ jobs:
         && (
           contains(fromJson(needs.pre-flight.outputs.components_to_run), 'export-deploy')
         )
-      ) 
+      )
       && (
-        success() 
+        success()
         || (
           needs.cicd-wait-in-queue.result == 'skipped'
           && needs.pre-flight.outputs.is_ci_workload == 'true'
@@ -277,11 +277,11 @@ jobs:
       (
         needs.pre-flight.outputs.test_to_run != '[]'
         && (
-          contains(fromJson(needs.pre-flight.outputs.components_to_run), 'speech') 
+          contains(fromJson(needs.pre-flight.outputs.components_to_run), 'speech')
         )
-      ) 
+      )
       && (
-        success() 
+        success()
         || (
           needs.cicd-wait-in-queue.result == 'skipped'
           && needs.pre-flight.outputs.is_ci_workload == 'true'
@@ -300,9 +300,9 @@ jobs:
         && (
           contains(fromJson(needs.pre-flight.outputs.components_to_run), 'automodel')
         )
-      ) 
+      )
       && (
-        success() 
+        success()
         || (
           needs.cicd-wait-in-queue.result == 'skipped'
           && needs.pre-flight.outputs.is_ci_workload == 'true'
@@ -319,12 +319,12 @@ jobs:
       (
         needs.pre-flight.outputs.test_to_run != '[]'
         && (
-          contains(fromJson(needs.pre-flight.outputs.components_to_run), 'nemo2') 
+          contains(fromJson(needs.pre-flight.outputs.components_to_run), 'nemo2')
           || needs.pre-flight.outputs.components_to_run == '["all"]'
         )
-      ) 
+      )
       && (
-        success() 
+        success()
         || (
           needs.cicd-wait-in-queue.result == 'skipped'
           && needs.pre-flight.outputs.is_ci_workload == 'true'
@@ -415,6 +415,8 @@ jobs:
         run: |
           set -x
           pip install PyGithub
+          export BRANCH_NAME=${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}
+
           python .github/scripts/notify.py
 
       - name: Exit
